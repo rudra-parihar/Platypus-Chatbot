@@ -1,0 +1,10 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+data/uploads/
+data/chroma/
+data/library.json
+*.pdf
+.DS_Store

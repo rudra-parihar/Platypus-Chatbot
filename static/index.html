@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f14" />
+    <meta
+      name="description"
+      content="Platypus — a grounded PDF assistant with page citations and a pixel interface."
+    />
+    <title>Platypus // PDF Quest</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b1016'/%3E%3Crect x='3' y='5' width='10' height='7' fill='%23e8b86d'/%3E%3Crect x='1' y='8' width='3' height='2' fill='%23f3d09a'/%3E%3Crect x='4' y='7' width='2' height='2' fill='%23162028'/%3E%3Crect x='11' y='12' width='3' height='2' fill='%237a4d2b'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/styles.css?v=2.4" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-beam" aria-hidden="true"></div>
+
+        <header class="player-card">
+          <div class="player-frame">
+            <span class="brand-avatar" id="brandAvatar" aria-hidden="true"></span>
+            <span class="level-badge" id="levelBadge">LV 01</span>
+          </div>
+          <div class="brand-copy">
+            <strong>PLATYPUS</strong>
+            <span>// DOCUMENT QUEST</span>
+            <div class="player-xp" title="Quest progress"><i id="xpFill"></i></div>
+          </div>
+          <button class="icon-btn only-desktop collapse-btn" id="sidebarCollapse" aria-label="Collapse sidebar" title="Collapse sidebar">«</button>
+          <button class="icon-btn only-mobile" id="sidebarClose" aria-label="Close menu">×</button>
+        </header>
+
+        <div class="stat-bar" aria-label="Library statistics">
+          <div class="stat-cell"><span class="stat-glyph">▣</span><span><em id="statDocs">00</em><small>DOCS</small></span></div>
+          <div class="stat-cell"><span class="stat-glyph">▤</span><span><em id="statChunks">000</em><small>BLOCKS</small></span></div>
+          <div class="stat-cell"><span class="stat-glyph">✦</span><span><em id="statPages">000</em><small>PAGES</small></span></div>
+        </div>
+
+        <details class="panel chest-panel" data-panel="load" open>
+          <summary class="panel-head">
+            <span class="panel-glyph">▣</span>
+            <span class="panel-title">01 / LOAD PDF</span>
+            <span class="panel-preview" id="loadPreview">Drop or choose a PDF</span>
+            <span class="panel-caret" aria-hidden="true">›</span>
+          </summary>
+          <div class="panel-body">
+            <label class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a PDF">
+              <input id="file" type="file" accept="application/pdf,.pdf" hidden />
+              <span class="chest-spark sp1" aria-hidden="true">✦</span>
+              <span class="chest-spark sp2" aria-hidden="true">✧</span>
+              <span class="chest-spark sp3" aria-hidden="true">✦</span>
+              <span class="drop-arrow" aria-hidden="true">▲</span>
+              <strong>DROP A PDF</strong>
+              <span class="muted">or click to browse files</span>
+              <span class="drop-specs">TEXT LAYER · MAX 25MB</span>
+            </label>
+            <div class="progress-wrap" id="uploadProgress" hidden>
+              <div class="progress"><div class="progress-fill" id="uploadFill"></div></div>
+              <span class="progress-label" id="uploadStage">IDLE</span>
+            </div>
+            <button type="button" class="ghost-btn full sample-btn" id="sampleBtn">
+              <span class="sparkle" aria-hidden="true">✦</span> STARTER KIT: SAMPLE PDF
+            </button>
+          </div>
+        </details>
+
+        <details class="panel library-panel" data-panel="library" open>
+          <summary class="panel-head">
+            <span class="panel-glyph">▤</span>
+            <span class="panel-title">02 / DOCUMENT CHEST</span>
+            <span class="counter" id="libCount">0</span>
+            <span class="panel-preview" id="libPreview">No documents</span>
+            <span class="panel-caret" aria-hidden="true">›</span>
+          </summary>
+          <div class="panel-body">
+            <div class="doc-list" id="docList"></div>
+            <p class="panel-empty" id="libEmpty">Empty slot. Drop a PDF to equip it.</p>
+          </div>
+        </details>
+
+        <details class="panel notes-panel" id="notesPanel" data-panel="notes" hidden>
+          <summary class="panel-head">
+            <span class="panel-glyph">✎</span>
+            <span class="panel-title">FIELD NOTES</span>
+            <span class="panel-preview" id="notesPreview">No active document</span>
+            <span class="panel-caret" aria-hidden="true">›</span>
+          </summary>
+          <div class="panel-body">
+            <p class="briefing" id="briefing"></p>
+            <div class="chapter-label">SPOTLIGHTS</div>
+            <div class="chapter-list" id="chapterList"></div>
+          </div>
+        </details>
+
+        <details class="panel quest-panel" data-panel="quest">
+          <summary class="panel-head">
+            <span class="panel-glyph">◆</span>
+            <span class="panel-title">03 / QUEST LOG</span>
+            <span class="counter" id="questCount">0/3</span>
+            <span class="panel-preview" id="questPreview">Track your progress</span>
+            <span class="panel-caret" aria-hidden="true">›</span>
+          </summary>
+          <div class="panel-body">
+            <ol class="quest-list" id="questList">
+              <li data-quest="load"><span class="quest-box" aria-hidden="true"></span><span>Find a PDF</span></li>
+              <li data-quest="index"><span class="quest-box" aria-hidden="true"></span><span>Index its blocks</span></li>
+              <li data-quest="ask"><span class="quest-box" aria-hidden="true"></span><span>Ask the document</span></li>
+            </ol>
+          </div>
+        </details>
+
+        <details class="panel spells-panel" data-panel="spells">
+          <summary class="panel-head">
+            <span class="panel-glyph">⚡</span>
+            <span class="panel-title">04 / QUICK SPELLS</span>
+            <span class="panel-preview" id="spellsPreview">3 one-click prompts</span>
+            <span class="panel-caret" aria-hidden="true">›</span>
+          </summary>
+          <div class="panel-body">
+            <div class="spell-grid">
+              <button type="button" class="spell-btn" data-prompt="Give me a 5-bullet summary of this document.">
+                <span>✎</span> SUMMARY
+              </button>
+              <button type="button" class="spell-btn" data-prompt="List the key facts and figures with page numbers.">
+                <span>◆</span> KEY FACTS
+              </button>
+              <button type="button" class="spell-btn" data-prompt="What questions does this document answer?">
+                <span>?</span> QUIZ ME
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <footer class="sidebar-foot">
+          <div class="status-strip" id="apiPill">
+            <i class="pixel-dot" aria-hidden="true"></i>
+            <span id="apiLabel">CHECKING SYSTEM…</span>
+          </div>
+          <p class="session-tag">SESSION · <b id="turnCount">00</b> TURNS · <span id="sessionLabel">IDLE</span></p>
+          <div class="engine-meter" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="foot-actions">
+            <button type="button" class="ghost-btn" id="themeBtn">☀ DAY MODE</button>
+            <button type="button" class="ghost-btn icon-only" id="helpBtn" title="Keyboard shortcuts">?</button>
+          </div>
+          <p class="build-tag">PLATYPUS OS · v2.1 · LOCAL RAG</p>
+        </footer>
+      </aside>
+
+      <div class="sidebar-scrim" id="scrim" hidden></div>
+
+      <main class="main">
+        <header class="topbar">
+          <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar" title="Toggle sidebar">☰</button>
+          <div class="topbar-title">
+            <h1>ASK THE <span class="accent">DOCUMENT</span></h1>
+            <p id="topSub">Grounded answers with page citations.</p>
+          </div>
+          <div class="top-actions">
+            <span class="doc-badge" id="docBadge"><i class="pixel-dot"></i> NO DOCUMENT</span>
+            <button type="button" class="icon-btn" id="newChatBtn" title="New chat (Ctrl+N)">✚</button>
+            <button type="button" class="icon-btn" id="exportBtn" title="Export chat">⇩</button>
+            <button type="button" class="icon-btn" id="inspectBtn" title="Toggle source chest (Esc)">▥</button>
+          </div>
+        </header>
+
+        <section class="chat-wrap">
+          <div class="thread" id="thread" aria-live="polite" aria-label="Conversation"></div>
+          <div class="suggestions" id="suggestions" hidden></div>
+
+          <form class="composer" id="form">
+            <div class="composer-main">
+              <span class="caret" aria-hidden="true">&gt;</span>
+              <textarea
+                id="question"
+                rows="1"
+                maxlength="4000"
+                placeholder="Ask anything about the document…"
+                autocomplete="off"
+                aria-label="Your question"
+              ></textarea>
+            </div>
+            <div class="composer-foot">
+              <span class="composer-hint"><kbd>ENTER</kbd> TO SEND</span>
+              <button type="submit" class="send-btn" id="send"><span>ASK</span><span aria-hidden="true">➤</span></button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <aside class="inspector" id="inspector" aria-hidden="true" aria-label="Source inspector">
+        <div class="inspector-head">
+          <div class="inspector-title">
+            <strong>SOURCE CHEST</strong>
+            <span>retrieved passages</span>
+          </div>
+          <button type="button" class="icon-btn" id="inspectorClose" aria-label="Close inspector">×</button>
+        </div>
+        <div class="inspector-body" id="inspectorBody">
+          <div class="chest-empty">
+            <span class="chest-icon" aria-hidden="true">▥</span>
+            <strong>NO LOOT YET</strong>
+            <p>Ask a question. The passages used to build the answer will appear here.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+    <div class="toast-stack" id="toasts" aria-live="polite"></div>
+    <div class="drop-overlay" id="dropOverlay" hidden>
+      <div class="drop-overlay-inner">
+        <span aria-hidden="true">▼</span>
+        <strong>DROP TO LOAD PDF</strong>
+        <small>Release to index your document</small>
+      </div>
+    </div>
+
+    <script src="/assets/app.js?v=2.4"></script>
+  </body>
+</html>
